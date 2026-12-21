@@ -1,11 +1,21 @@
 """Jalankan satu contoh baru dari dosen tanpa memerlukan ground truth."""
 import argparse
+import hashlib
 from pathlib import Path
 
 from src.config import LABELS, MAX_SIDE, METHODS, RADIUS, ROOT
 from src.images import hide, read_pair, save
 from src.methods import LaMa, prepare, restore
 from src.visuals import compare
+
+
+def output_path(args, image, mask):
+    # Bedakan mask, ukuran kerja, atau foto lain yang memiliki nama sama.
+    tag = hashlib.sha256()
+    tag.update(str(image.shape).encode())
+    tag.update(image.tobytes())
+    tag.update(mask.tobytes())
+    return args.out / f"{args.image.stem}_{args.method}_r{args.radius}_{tag.hexdigest()[:10]}"
 
 
 def main():
@@ -24,7 +34,7 @@ def main():
     methods = METHODS if args.method == "all" else (args.method,)
     image, mask = read_pair(args.image, args.mask, args.max_side, args.invert)
     damaged = hide(image, mask)
-    folder = args.out / f"{args.image.stem}_{args.method}_r{args.radius}"
+    folder = output_path(args, image, mask)
     save(folder / "input.png", damaged)
     save(folder / "mask.png", mask)
     items = [("Input", damaged)]

@@ -1,6 +1,7 @@
 """Validasi pasangan foto, integritas dasar EXIF, dan posisi mask."""
 import csv
 from dataclasses import dataclass
+from pathlib import Path
 import re
 
 import numpy as np
@@ -17,9 +18,9 @@ EXTENSIONS = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".tif", ".tiff", ".webp
 @dataclass
 class Photo:
     name: str
-    source: object
-    proof: object
-    center: tuple
+    source: Path
+    proof: Path | None
+    center: tuple[float, float]
     checksum: str
 
 

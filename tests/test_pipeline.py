@@ -1,12 +1,16 @@
 """Tes tanpa foto mahasiswa dan tanpa mengunduh bobot."""
 import csv
+from contextlib import redirect_stdout
+import io
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
 
+import demo
 from sample import pattern
 from src.config import PERCENTS
 from src.dataset import inspect
@@ -64,6 +68,19 @@ class TestPipeline(unittest.TestCase):
             save(mask_path, bad)
             with self.assertRaises(ValueError):
                 read_pair(rgb, mask_path)
+
+    def test_demo_keeps_different_masks(self):
+        rgb = self.root / "ext_foto.png"
+        mask_path = self.root / "ext_mask.png"
+        image = pattern(180, 150)
+        save(rgb, image)
+        argv = ["demo.py", "--image", str(rgb), "--mask", str(mask_path),
+                "--method", "telea", "--out", str(self.root)]
+        for pct in (10, 40):
+            save(mask_path, square_mask(image.shape, pct))
+            with patch("sys.argv", argv), redirect_stdout(io.StringIO()):
+                demo.main()
+        self.assertEqual(len(list(self.root.glob("*/grid.png"))), 2)
 
     def test_data(self):
         for name in ("foto", "bukti"):
