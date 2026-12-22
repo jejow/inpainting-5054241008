@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Survei realisme foto · %%STATUS%%</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#1b302e;background:#f6f6f2;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(1270px,95%);margin:auto;padding:26px 0}
+.top,.buttons,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top{font-size:13px;font-weight:650;color:#15594e}
+progress{width:100%;height:9px;accent-color:#117460}
+h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.9px;margin:18px 0 3px}
+p{margin:4px 0 12px;color:#4a625b}
+button{font:inherit;cursor:pointer;background:white;color:#164b41;border:1px solid #c3d2cd;border-radius:8px;font-weight:600;padding:10px 18px}
+button:focus-visible{outline:3px solid #c17e13;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):hover{border-color:#116153}
+button[aria-pressed=true],#save:not(:disabled),#next:not(:disabled){background:#115d50;color:white}
+.viewer{overflow:auto;background:white;border-radius:8px;margin:14px 0}
+#photo{width:100%;display:block}
+.viewer.zoom #photo{width:max(165%,1050px)}
+#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+#choices button{font-size:18px}
+#zoom{font-size:13px;padding:6px 11px}
+.note{font-size:14px;margin-top:15px;padding-top:14px;border-top:1px solid #d5ddd7}
+#status{font-weight:600;color:#185748;min-height:24px}
+@media(max-width:640px){main{padding:16px 0}body{font-size:14px}button{padding:9px 11px}.buttons{gap:6px}#choices button{padding:9px 0;font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span>VISI KOMPUTER · %%STATUS%%</span><span id="counter"></span></div>
+<progress id="progress" value="0"></progress>
+<h1>Gambar mana yang paling realistis?</h1>
+<div class="row"><span>Pilih satu gambar yang terlihat paling alami. Kamu bisa mengubah pilihan sebelum menyimpan.</span><button id="zoom" aria-pressed="false">Perbesar</button></div>
+<div class="viewer"><img id="photo" alt="Tiga hasil pemulihan foto dengan label A, B, dan C"></div>
+<div id="choices" role="group" aria-label="Pilih hasil paling realistis">
+ <button data-id="A">A</button><button data-id="B">B</button><button data-id="C">C</button>
+</div>
+<div class="buttons"><button id="back">Kembali</button><button id="next">Berikutnya</button><button id="save" disabled>Simpan jawaban</button></div>
+<div id="status" role="status"></div>
+<p class="note">Jawaban hanya tersimpan selama halaman terbuka. Setelah semua soal terisi, simpan file CSV dan berikan kepada penyelenggara survei. Halaman ini tidak meminta nama atau mengirim data ke internet.</p>
+</main>
+<script>
+const cases=%%DATA%%;
+const $=id=>document.getElementById(id);
+const answers=Array(cases.length).fill('');
+let i=0;
+const viewer=document.querySelector('.viewer');
+$('progress').max=cases.length;
+function refresh(){
+ const done=answers.filter(Boolean).length;
+ $('counter').textContent='Soal '+(i+1)+' dari '+cases.length+' · '+done+' terisi';
+ $('progress').value=done;
+ $('back').disabled=i===0;
+ $('next').disabled=i===cases.length-1||!answers[i];
+ $('save').disabled=done!==cases.length;
+ $('status').textContent=done===cases.length?'Semua soal terisi. Simpan jawaban sebelum menutup halaman.':'';
+ for(const b of document.querySelectorAll('[data-id]')) b.setAttribute('aria-pressed',answers[i]===b.dataset.id);
+}
+function change(step){
+ i+=step;
+ $('photo').src='data:image/png;base64,'+cases[i][1];
+ viewer.scrollLeft=0;refresh();
+}
+$('zoom').onclick=()=>{
+ const expanded=viewer.classList.toggle('zoom');
+ $('zoom').setAttribute('aria-pressed',expanded);
+ $('zoom').textContent=expanded?'Tampilkan semua':'Perbesar';
+};
+for(const b of document.querySelectorAll('[data-id]')) b.onclick=()=>{answers[i]=b.dataset.id;refresh()};
+$('back').onclick=()=>change(-1);
+$('next').onclick=()=>change(1);
+$('save').onclick=()=>{
+ if(answers.some(a=>!a))return;
+ const csv=['kasus,pilihan',...cases.map(([id],j)=>id+','+answers[j])].join('\r\n')+'\r\n';
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ link.download='suara-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16)+'.csv';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+ $('status').textContent='Periksa folder unduhan untuk file CSV jawabanmu.';
+};
+change(0);
+</script>
+</body>
+</html>

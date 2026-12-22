@@ -53,24 +53,28 @@ def collect(folder):
     return files
 
 
-def inspect(data):
+def inspect(data, *, provisional=False):
     photos = collect(data / "raw" / "foto")
     proofs = collect(data / "raw" / "bukti")
     coords = positions(data / "posisi.csv")
     issues, pairs = [], []
     if len(photos) < 10:
         issues.append(f"Ada {len(photos)} foto utama. Dibutuhkan minimal 10 pasangan di data/raw/foto dan data/raw/bukti.")
-    for name in sorted(photos.keys() - proofs.keys()):
-        issues.append(f"{name} belum punya bukti NRP.")
+    if not provisional:
+        for name in sorted(photos.keys() - proofs.keys()):
+            issues.append(f"{name} belum punya bukti NRP.")
     for name in sorted(proofs.keys() - photos.keys()):
         issues.append(f"{name} punya bukti tetapi foto utama belum ada.")
     for name in sorted(coords.keys() - photos.keys()):
         issues.append(f"ID {name} di posisi.csv tidak ditemukan.")
     seen = {}
-    for name in sorted(photos.keys() & proofs.keys()):
-        source, proof = photos[name], proofs[name]
+    names = photos.keys() if provisional else photos.keys() & proofs.keys()
+    for name in sorted(names):
+        source, proof = photos[name], proofs.get(name)
         try:
             for path in (source, proof):
+                if path is None:
+                    continue
                 checksum = digest(path)
                 if checksum in seen:
                     issues.append(f"File identik — {path} dan {seen[checksum]}.")
@@ -97,8 +101,9 @@ def preview(pairs, folder):
     collage = []
     for pair in pairs:
         photo = read_rgb(pair.source)
-        collage.extend([(pair.name, read_rgb(pair.source, 240)),
-                        (f"{pair.name} / NRP", read_rgb(pair.proof, 240))])
+        collage.append((pair.name, read_rgb(pair.source, 240)))
+        if pair.proof is not None:
+            collage.append((f"{pair.name} / NRP", read_rgb(pair.proof, 240)))
         items = []
         for percent in PERCENTS:
             mask = square_mask(photo.shape, percent, pair.center)
@@ -109,4 +114,6 @@ def preview(pairs, folder):
             items.append((f"{percent}% | aktual {100 * mask.mean():.2f}%", np.array(outline)))
         panel(folder / "posisi" / f"{pair.name}.png", items, 3)
     if collage:
-        panel(folder / "kolase.png", collage, 4, width=240, height=180)
+        complete = all(pair.proof is not None for pair in pairs)
+        panel(folder / ("kolase.png" if complete else "kandidat.png"),
+              collage, 4 if complete else 5, width=240, height=290)

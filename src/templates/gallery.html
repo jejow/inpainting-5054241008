@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasil inpainting · %%STATUS%%</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:light;--ink:#172e2b;--paper:#f6f6f2;--rule:#d5dbd6;--accent:#116354}
+body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",Arial,sans-serif}
+main {max-width:1490px;margin:auto;padding:0 clamp(15px,4vw,62px)}
+header {padding:36px 0 24px}
+.eyebrow {display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent)}
+.mark {height:16px;width:16px;border:2px solid currentColor;box-shadow:inset 0 0 0 3px var(--paper);background:currentColor}
+h1 {font-size:clamp(29px,3.6vw,48px);line-height:1.1;letter-spacing:-1.5px;margin:11px 0 8px;font-weight:650}
+p {margin:0;color:#4b615c}
+button,a {font:inherit;cursor:pointer;color:inherit}
+button {border:0;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:3px solid #dc8312;outline-offset:3px}
+nav {position:sticky;top:0;background:var(--paper);z-index:3;padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-block:1px solid var(--rule)}
+.group {display:flex;align-items:center;gap:5px;font-weight:600;font-size:14px}
+.group span {margin-right:7px}
+.group button,.action {padding:8px 16px;border:1px solid var(--rule);border-radius:7px;background:#fff;line-height:1.25;font-weight:600}
+.group button:hover,.action:hover {background:#e4eeea}
+.group button[aria-pressed=true] {color:white;background:var(--accent);border-color:var(--accent)}
+section {margin-top:23px}
+.row {display:flex;align-items:baseline;gap:13px;margin-bottom:10px}
+.row span {font:600 13px Consolas,monospace;color:#53756d}
+h2 {font-size:20px;margin:0;font-weight:650;letter-spacing:-.4px}
+.row a {margin-left:auto;color:var(--accent);font-size:14px;text-underline-offset:4px}
+.cards {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1vw,16px)}
+.tile {display:block;text-align:left;padding:0;min-width:0}
+.tile strong {display:block;font-weight:600;font-size:clamp(13px,1.2vw,17px);padding:0 0 7px}
+.tile:hover .frame {outline:3px solid var(--accent);outline-offset:2px}
+.frame {position:relative;display:block;overflow:hidden;background:#dce2dd;border-radius:5px}
+.frame img {position:absolute;display:block;max-width:none}
+footer {font-size:14px;margin:32px 0;padding-top:18px;border-top:1px solid var(--rule);color:#49615a}
+dialog {border:0;padding:16px 19px 18px;background:var(--paper);color:var(--ink);border-radius:12px;max-width:96vw;max-height:96vh}
+dialog::backdrop {background:#091c1cc9}
+#compare {position:relative;background:#273732;overflow:hidden;touch-action:none;cursor:ew-resize;border-radius:4px}
+#compare .frame {width:100%;position:absolute;inset:0;border-radius:0}
+#compare .after {clip-path:inset(0 0 0 var(--split))}
+#compare::after {content:"";position:absolute;left:var(--split);inset-block:0;width:2px;background:#fff;box-shadow:0 0 4px #111}
+#head,.ends {display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-weight:600}
+#head {margin-bottom:10px;font-size:17px}
+#close {font-size:13px}
+.ends {margin-top:10px}
+input {width:100%;accent-color:var(--accent);margin:8px 0 0;cursor:ew-resize}
+@media(max-width:760px) {
+ header{padding:20px 0 14px}p{font-size:14px}
+ nav{padding:8px 0;gap:8px}
+ .group{font-size:13px}.group span{margin-right:4px}.group button{padding:7px 10px}
+ .cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+ .tile{grid-column:span 2}.tile:first-child,.tile:last-child{grid-column:span 3;grid-row:1}
+ .tile:last-child{grid-column:4/7}
+ .row a{font-size:12px}.row{gap:8px}h2{font-size:17px}
+ .tile strong{font-size:12px}
+}
+small{font-size:12px;color:#7c5318;border:1px solid #d9bf8e;padding:2px 6px;border-radius:4px;vertical-align:middle}
+.menu{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px;font-size:14px}
+select{border:1px solid var(--rule);border-radius:6px;padding:6px;background:white;color:var(--ink);font:inherit}
+.summary{background:white;border:1px solid var(--rule);border-radius:8px;margin:14px 0;padding:16px 20px}
+.summary h2{font-size:18px}
+.scroll{overflow:auto;max-width:100%}
+table{border-collapse:collapse;text-align:right;font-size:14px;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;white-space:nowrap;border-bottom:1px solid #e3eae5}
+th{font-weight:600;color:#43615a;font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.note{font-size:13px;margin-top:10px}
+.score{display:block;font-size:12px;line-height:1.6;margin-top:6px;color:#47655d;font-variant-numeric:tabular-nums}
+.cards{align-items:start}
+@media(max-width:760px){.summary{padding:12px}.score{font-size:11px}.row h2{font-size:15px}.row a{white-space:nowrap}.menu{gap:6px}.row{flex-wrap:wrap}}
+@media(max-width:620px){
+ .summary h2{font-size:16px}
+ table,tbody{display:block}
+ thead{display:none}
+ tbody tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+ td,td:first-child{text-align:left;padding:0;border:0;font-size:14px}
+ td:first-child{grid-column:1/-1;font-weight:650}
+ td[data-title]:before{content:attr(data-title);display:block;font-size:11px;color:#49615a}
+ .note{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow"><span class="mark"></span>Visi Komputer · Track I · %%STATUS%%</div>
+<h1>Perbandingan inpainting</h1>
+<p>Pilih luas mask, lalu klik gambar untuk menggeser batas antara foto asli dan hasil pemulihan.</p>
+</header>
+<nav aria-label="Pengaturan pratinjau">
+<div class="group" id="sizes"><span>Luas mask</span><button data-size="10">10%</button><button data-size="25">25%</button><button data-size="40">40%</button></div>
+<div class="group" id="mode"><button data-mode="full">Foto utuh</button><button data-mode="detail">Detail area</button></div>
+</nav>
+<div class="menu">
+  <label>Kelompok <select id="subset"><option value="baru">Foto baru</option><option value="uji_awal">Pernah diuji</option><option value="semua">Semua foto</option></select></label>
+  <label>Metrik <select id="region"><option value="mask">Area mask</option><option value="full">Foto penuh</option></select></label>
+  <a href="ablation.png" target="_blank" rel="noopener">Grafik radius Telea</a>
+  <a href="per_kelompok.csv">Tabel CSV</a>
+  <a href="survei/pilih.html" target="_blank" rel="noopener">Formulir survei</a>
+</div>
+<div class="summary">
+ <h2 id="caption"></h2>
+ <div class="scroll"><table><thead><tr><th>Metode</th><th>PSNR (dB) ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>Rerata (detik)</th><th>Median (detik)</th></tr></thead><tbody id="scores"></tbody></table></div>
+ <p class="note">Panah menunjukkan arah skor yang lebih dekat ke acuan. Kelompok uji awal berisi foto yang hasilnya sudah dilihat sebelum hipotesis dicatat.</p>
+</div>
+<div id="photos"></div>
+<footer>%%STATUS%% · <span id="hardware"></span> · Sisi panjang 512 piksel · Telea dan Navier–Stokes memakai radius 3 piksel · LaMa memakai bobot Big-LaMa pretrained. Semua metode menerima area hitam yang sama. Ukuran aktual mengikuti pembulatan piksel.</footer>
+</main>
+<dialog id="viewer" aria-labelledby="title">
+<div id="head"><span id="title"></span><button class="action" id="close">Tutup</button></div>
+<div id="compare" aria-hidden="true"></div>
+<div class="ends"><span>Foto asli</span><span id="rightLabel"></span></div>
+<input type="range" min="0" max="100" value="50" aria-label="Posisi batas perbandingan">
+</dialog>
+<script>
+const {source,summary,device}=%%DATA%%;
+const $=id=>document.getElementById(id);
+const methods=[['input','Input'],['telea','Telea'],['lama','LaMa'],['ns','Navier–Stokes'],['asli','Asli']];
+const escaped=txt=>{const span=document.createElement('span');span.textContent=txt;return span.innerHTML};
+const fmt=(value,digits=3)=>typeof value==='number'?value.toFixed(digits).replace('.',','):value;
+$('hardware').textContent=device.toUpperCase();
+for(const option of $('subset').options) option.disabled=!summary.some(entry=>entry.kelompok===option.value);
+$('subset').value='semua';
+$('subset').onchange=$('region').onchange=render;
+let size=25, detail=false;
+const view=$('viewer'), compare=$('compare'), slider=view.querySelector('input');
+function frame(row,key,label){
+ const {id,w,h,boxes}=row;
+ const [left,top,side]=boxes[size];
+ let x=0,y=0,bw=w,bh=h;
+ if(detail){
+   bw=bh=Math.min(side+32,w,h);
+   x=Math.max(0,Math.min(w-bw,left-16));
+   y=Math.max(0,Math.min(h-bh,top-16));
+ }
+ const box=document.createElement('span');box.className='frame';box.style.aspectRatio=bw+'/'+bh;
+ const img=document.createElement('img');
+ img.alt=row.name+' · '+label+' · '+size+'%';
+ img.src='gambar/'+id+'/'+(key==='asli'?'acuan':'mask_'+size+'/'+key)+'.png';
+ Object.assign(img.style,{width:100*w/bw+'%',height:100*h/bh+'%',left:-100*x/bw+'%',top:-100*y/bh+'%'});
+ box.append(img);return box;
+}
+function render(){
+ const region=$('region').value, group=$('subset').value;
+ const subset=source.filter(row=>group==='semua'||(group==='uji_awal')===row.pilot);
+ $('caption').textContent='Mask '+size+'% · '+subset.length+' foto · '+$('region').selectedOptions[0].textContent;
+ $('scores').replaceChildren();
+ for(const [key,label] of methods.slice(1,4)){
+   const data=summary.find(s=>s.percent===size && s.kelompok===group && s.method===key);
+   const tr=document.createElement('tr');
+   const titles=['','PSNR (dB) ↑','SSIM ↑','LPIPS ↓','Rerata (dtk)','Median (dtk)'];
+   const values=[label,fmt(data['psnr_'+region],2),fmt(data['ssim_'+region]),fmt(data['lpips_'+region]),fmt(data.seconds),fmt(data.median_seconds)];
+   for(const [i,value] of values.entries()){
+     const cell=document.createElement('td');cell.textContent=value;
+     if(i)cell.dataset.title=titles[i];
+     tr.append(cell);
+   }
+   $('scores').append(tr);
+ }
+ document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.size)===size));
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='detail')===detail));
+ $('photos').replaceChildren();
+ for(const row of subset){
+   const section=document.createElement('section');
+   section.innerHTML='<div class="row"><span>'+escaped(row.id)+'</span><h2>'+escaped(row.name)+(row.pilot?' <small>Uji awal</small>':'')+'</h2><a href="gambar/'+escaped(row.id)+'/mask_'+size+'/'+(detail?'zoom':'grid')+'.png" target="_blank" rel="noopener">Buka PNG ↗</a></div><div class="cards"></div>';
+   const cards=section.querySelector('.cards');
+   for(const [key,label] of methods){
+     const btn=document.createElement('button');btn.className='tile';
+     const title=document.createElement('strong');title.textContent=label;
+     btn.setAttribute('aria-label','Bandingkan '+row.name+' · '+label);
+     btn.append(title,frame(row,key,label));
+     const m=row.scores[size][key];
+     if(m){
+       const note=document.createElement('span');note.className='score';
+       note.textContent='PSNR '+fmt(m['psnr_'+region],2)+' dB · SSIM '+fmt(m['ssim_'+region])+' · LPIPS '+fmt(m['lpips_'+region]);
+       btn.append(note);
+     }
+     btn.onclick=()=>openView(row,key==='asli'?'input':key,key==='asli'?'Input':label);
+     cards.append(btn);
+   }
+   $('photos').append(section);
+ }
+}
+function split(value){
+ slider.value=Math.min(100,Math.max(0,value));
+ compare.style.setProperty('--split',slider.value+'%');
+}
+function openView(row,key,label){
+ $('title').textContent=row.name+' · '+size+'%';$('rightLabel').textContent=label;
+ const before=frame(row,'asli','Asli'),after=frame(row,key,label);
+ after.classList.add('after');
+ compare.replaceChildren(before,after);
+ compare.style.aspectRatio=before.style.aspectRatio;
+ compare.style.width='min(78vw, '+(detail?65:65*row.w/row.h)+'vh, 780px)';
+ split(50);view.showModal();
+}
+function drag(e){const r=compare.getBoundingClientRect();split((e.clientX-r.left)*100/r.width)}
+compare.onpointerdown=e=>{compare.setPointerCapture(e.pointerId);drag(e)};
+compare.onpointermove=e=>{if(compare.hasPointerCapture(e.pointerId))drag(e)};
+slider.oninput=()=>split(slider.value);
+$('close').onclick=()=>view.close();
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=Number(b.dataset.size);render()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{detail=b.dataset.mode==='detail';render()});
+render();
+</script>
+</body>
+</html>

@@ -57,15 +57,35 @@ id,x,y
 
 Nilai x dan y berada di 0–1. Program menggeser persegi agar tetap muat dan mempertahankan panjang sisinya. Pakai foto dengan rasio wajar, misalnya 4:3. Mask 40% tidak selalu muat pada panorama.
 
-## 2. Catat prediksi, lalu jalankan eksperimen
+## 2. Prediksi dan eksperimen
 
-Isi `HIPOTESIS.md` dengan prediksi pribadi, hapus baris status draf kosong, lalu buat **commit sebelum eksperimen**. Commit awal yang hanya berisi templat belum memenuhi syarat. Catat kegiatan nyata dalam `LOGBOOK.md`, termasuk progres minggu ke-16.
+Commit `3e81c0a` mencatat usulan hipotesis Codex sebelum pengujian foto 01–08.
+Hasil foto 09 dan 10 sudah dilihat pada uji awal. Pertahankan riwayat ini dan
+laporkan kedua kelompok secara terpisah. Prediksi untuk data tambahan harus
+dicatat sebelum menjalankan pengujian baru.
+
+Saat bukti NRP belum lengkap, hasil uji teknis tersedia di
+[`results/sementara/index.html`](results/sementara/index.html) setelah proses selesai.
+Buka file ini di browser lokal. Pilih kelompok, ukuran mask dan wilayah pengukuran.
+Klik gambar untuk menggeser pembatas antara hasil dan acuan.
+
+| Perintah | Kegunaan |
+|---|---|
+| `python run_all.py --sementara --device cpu` | Jalankan ulang semua kombinasi sementara dengan CPU. |
+| `python verifikasi.py --sementara` | Periksa hash, mask, piksel, PSNR, nilai metrik, jumlah kombinasi dan soal. |
+| `python buat_galeri.py --sementara` | Buat ulang galeri dan formulir dari keluaran yang sudah lengkap, tanpa inferensi. |
+
+Mode sementara tetap memeriksa keaslian berkas secara terbatas melalui EXIF,
+jumlah sumber, pengulangan berkas, serta ukuran mask. Mode ini melaporkan bukti
+yang kurang di `STATUS.md` dan tidak menghasilkan kolase bukti lengkap jika ada pasangan yang kurang.
+Validasi untuk pengumpulan tetap mewajibkan satu foto bukti per foto utama.
+
+Untuk menjalankan kembali proses setelah data dan bukti dilengkapi, gunakan perintah berikut.
 
 ```powershell
-git add HIPOTESIS.md LOGBOOK.md data/posisi.csv
-git commit -m "Catat prediksi dan rancangan pengujian sebelum eksperimen"
-git log -1 --format="%h %cs" -- HIPOTESIS.md
+python run_all.py --check
 python run_all.py
+python verifikasi.py
 ```
 
 Gunakan tanggal commit prediksi di slide 4. Saat siap menghimpun berkas tugas, pastikan semua foto asli dan bukti di `data/raw/` ikut masuk repo yang aksesnya sudah diatur. Setelah pengumpulan suara, sertakan juga `data/suara.csv` agar rekap bisa dibuat ulang.
@@ -83,12 +103,28 @@ Gunakan tanggal commit prediksi di slide 4. Saat siap menghimpun berkas tugas, p
 |---|---|
 | `gambar/<id>/mask_<persen>/` | Input, mask, tiap metode, variasi Telea, grid dan zoom pada batas mask |
 | `metrik.csv` dan `ringkasan.csv` | Skor per gambar dan rata-rata per metode serta ukuran mask |
+| `index.html`, `per_kelompok.csv`, `ablation_per_kelompok.csv` | Galeri dan tabel untuk foto baru, foto uji awal dan semua foto. Penanda uji awal mengikuti hash foto. |
 | `ablation.csv`, `ringkasan_ablation.csv`, `ablation.png` | Hasil per radius, rata-rata dan grafik |
 | `pengaturan.json` | Perangkat, versi, seed, ukuran kerja dan identitas sumber |
 | `survei/soal/` | Perbandingan A/B/C tanpa nama metode |
 | `survei/rekap.csv` dan `survei/per_kasus.csv` | Jumlah suara setelah data responden dimasukkan |
 
 ## 3. Lakukan survei dan analisis
+
+Formulir mandiri tersedia sebagai `survei/pilih.html`. File ini memuat semua
+panel A/B/C dan tidak memerlukan internet. Buka di peramban, pilih satu jawaban
+per kasus, lalu simpan file `suara-*.csv`. Gunakan hanya satu file per orang
+dan pastikan minimal lima orang yang berbeda benar-benar mengisi. Jangan
+membagikan kunci, galeri berlabel, atau gambar mentah kepada responden.
+
+Simpan hasil unduhan responden dalam satu folder, misalnya `jawaban/`.
+Jalankan `python gabung_suara.py jawaban` untuk keluaran utama atau
+`python gabung_suara.py jawaban --sementara` untuk uji sementara. Hasil
+sementara memakai `data/suara_sementara.csv` dan rekap yang terpisah.
+Pastikan data dan hasil pemulihan pada formulir tetap identik dengan eksperimen
+yang dilaporkan. Jika berubah, kumpulkan penilaian baru.
+
+Alternatif pengisian manual berikut menggunakan CSV bersama.
 
 Tunjukkan hanya gambar dalam `results/survei/soal/` kepada minimal lima responden. Minta setiap orang memilih gambar paling realistis per kasus. Posisi A/B/C diacak konsisten per kasus dengan seed tetap. Simpan `kunci_privat.csv` untuk perhitungan.
 

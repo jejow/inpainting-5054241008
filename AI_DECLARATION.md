@@ -32,6 +32,11 @@ Foto 09–10 telah dilihat hasilnya dalam uji awal. Permintaan utama berikutnya
 adalah melanjutkan eksperimen menggunakan Colab bila perlu dan mengusulkan hipotesis.
 Codex juga menyiapkan mode uji sementara di `run_all.py` dan `src/dataset.py`
 untuk memisahkan hasil yang masih menunggu bukti foto dari berkas pengumpulan.
+Codex menulis kode galeri dan survei lokal di `src/report.py`, `src/templates/`,
+`buat_galeri.py` dan `gabung_suara.py`. Alat ini juga membuat `verifikasi.py`
+dan tes untuk memeriksa rekap, serta membedakan sampel berdasarkan hash foto
+di `data/foto_uji_awal.csv` dan `data/subjek.csv`. Jawaban buatan pada uji kode
+hanya disimpan di direktori sementara, terpisah dari rekap responden.
 Analisis kasus gagal dan perbandingan prediksi dengan hasil tetap menjadi pekerjaan mahasiswa.
 
 ## Pemeriksaan saran AI

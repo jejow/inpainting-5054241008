@@ -12,27 +12,43 @@ def main():
     modes.add_argument("--check", action="store_true", help="Cek data dan pratinjau mask tanpa eksperimen.")
     modes.add_argument("--rekap", action="store_true", help="Hitung ulang suara tanpa menjalankan model.")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    parser.add_argument("--sementara", action="store_true",
+                        help="Uji terpisah jika sebagian bukti NRP belum ada. Validasi utama tetap ketat.")
     args = parser.parse_args()
+    folder = RESULTS / "sementara" if args.sementara else RESULTS
+    votes = DATA / ("suara_sementara.csv" if args.sementara else "suara.csv")
     if args.rekap:
-        tally(RESULTS / "survei", DATA / "suara.csv")
+        tally(folder / "survei", votes)
         return
-    pairs, issues = inspect(DATA)
-    print(f"Pasangan foto ditemukan: {len(pairs)}")
+    pairs, issues = inspect(DATA, provisional=args.sementara)
+    missing = [p.name for p in pairs if p.proof is None]
+    print(f"Pasangan foto ditemukan: {len(pairs) - len(missing)}")
+    if args.sementara:
+        print("UJI SEMENTARA. Belum layak dikumpulkan. ID tanpa bukti NRP:", ", ".join(missing) or "nihil")
     if args.check:
-        preview(pairs, RESULTS / "pratinjau")
+        preview(pairs, folder / "pratinjau")
         if pairs:
-            print("Cek kertas NRP dan tanggal, dua tekstur serta satu struktur di results/pratinjau/.")
+            print("Periksa isi foto dan posisi mask di", folder / "pratinjau")
     if issues:
         raise ValueError("\n".join(issues))
     if args.check:
-        print("Validasi berkas lolos. Periksa isi foto dan commit hipotesis sebelum eksperimen.")
+        if not args.sementara:
+            print("Validasi berkas lolos. Periksa isi foto dan commit hipotesis sebelum eksperimen.")
         return
     if "Status draf kosong" in (ROOT / "HIPOTESIS.md").read_text(encoding="utf-8"):
         raise ValueError("HIPOTESIS.md masih berupa templat. Isi dan commit prediksi sebelum eksperimen.")
     from src.experiment import experiment
-    preview(pairs, RESULTS / "pratinjau")
-    experiment(pairs, RESULTS, args.device)
-    tally(RESULTS / "survei", DATA / "suara.csv")
+    preview(pairs, folder / "pratinjau")
+    if args.sementara:
+        (folder / "STATUS.md").write_text(
+            "# Uji sementara · belum untuk pengumpulan\n\n"
+            "Foto tanpa bukti NRP pada saat program dijalankan — " + (", ".join(missing) or "nihil") +
+            ".\n\nCek HIPOTESIS.md untuk batasan uji awal. Periksa ulang pasangan dan izin foto.\n",
+            encoding="utf-8")
+    experiment(pairs, folder, args.device)
+    from src.report import generate
+    generate(folder, args.sementara)
+    tally(folder / "survei", votes)
 
 
 if __name__ == "__main__":
