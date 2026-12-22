@@ -1,19 +1,27 @@
-# Hipotesis sebelum eksperimen
+# Hipotesis uji inpainting · NRP 5054241008
 
-**Status draf kosong.** Isi prediksi pribadi di bawah, hapus baris status ini,
-lalu commit sebelum menjalankan eksperimen foto. Pertahankan commit prediksi
-asli saat membandingkannya dengan hasil nanti.
+23 Desember 2026 · Track I
 
-Tanggal penulisan — …
+Codex mengusulkan dan merumuskan prediksi ini atas permintaan mahasiswa sebelum
+pengujian foto 01–08. Foto 09 dan 10 sudah pernah diuji dengan ketiga metode.
+Skor kedua foto itu dilaporkan secara terpisah dari pengujian prediksi.
 
-| Kondisi yang diuji | Prediksi metode unggul | Metrik dan arah perubahan | Alasan berdasarkan teori |
-|---|---|---|---|
-| Area kecil dan besar | | | |
-| Tekstur berulang | | | |
-| Garis atau struktur terpotong | | | |
-| Waktu proses | | | |
+## Prediksi dan cara mengeceknya
 
-## Setelah eksperimen
+| Kondisi | Prediksi yang bisa diuji | Alasan |
+|---|---|---|
+| Mask 10% pada keramik (03) dan teralis (06) | Rata-rata SSIM area mask Navier–Stokes lebih tinggi daripada Telea. | Penerusan arah garis dengan intensitas yang sama berpotensi mempertahankan tepi yang berpotongan dengan mask. |
+| Mask 40% pada 01–08 | Rata-rata LPIPS area mask LaMa paling rendah di antara tiga metode. | Konvolusi Fourier memberi akses ke konteks yang jauh dari tepi lubang, sedangkan dua metode OpenCV meneruskan informasi lokal. |
+| Pola berulang pada anyaman (02), kain (07), dan kemeja (08) | Pada mask 25%, rata-rata SSIM area mask LaMa lebih tinggi daripada kedua metode klasik. | Bagian pola yang berulang di sekitar area hilang bisa menjadi acuan untuk menyusun bagian tengah. |
+| Kenaikan luas mask dari 10% ke 40% pada 01–08 | Untuk setiap metode, rata-rata PSNR di dalam mask turun. | Saat area hilang membesar, detail di tengah makin jauh dari piksel asli yang masih tersedia. |
+| Waktu pemulihan per gambar pada CPU untuk 01–08 | Median waktu Telea dan median waktu Navier–Stokes masing-masing lebih rendah daripada LaMa untuk tiap ukuran mask. | Dua metode klasik mengisi area terpilih. LaMa memproses fitur gambar melalui banyak lapisan jaringan. |
 
-Tuliskan sendiri apakah data mendukung setiap prediksi. Rujuk nomor foto,
-ukuran mask, dan nilai metrik. Bagian ini wajib ditulis tanpa AI.
+Semua perbandingan menggunakan gambar dan posisi mask yang sama untuk setiap metode.
+Radius dasar OpenCV adalah 3 piksel. Uji radius 1, 3, 5, dan 7 pada Telea dilaporkan terpisah.
+
+## Dasar metode
+
+- [OpenCV, Image Inpainting](https://docs.opencv.org/4.x/df/d3d/tutorial_py_inpainting.html)
+- [Suvorov dkk., Resolution-robust Large Mask Inpainting with Fourier Convolutions](https://arxiv.org/abs/2109.07161)
+
+Perbandingan prediksi dengan hasil dan analisis kasus gagal akan ditulis sendiri oleh mahasiswa setelah pengujian.

@@ -8,11 +8,31 @@
   > cek tugasnya ngapain aja. aku nrp 5054241008, cek teliti lalu tugasnya ngapain
 
   > oke bantu siapin struktur repo sama codingannya dulu sesuai ketentuan tugas dan nrp aku, nanti fotonya aku masukin sendiri. untuk codingan gimana? apakah hasilnya bakal jelek?
+
+  > cek di phone link ku udah ada foto beberapa foto, kamu cek dan pakai yang cocok
+
+  > coba tes dulu pake 4 foto itu, aku mau liat hasil inpainting ketiga metodenya gimana
+
+  > gabungin sama 4 foto sebelumnya terus pilih 10 foto yang paling cocok buat tugasnya
+
+- Seleksi foto — Codex meninjau 12 kandidat, menyalin 10 berkas asli tanpa mengubah EXIF, dan menyiapkan koordinat di `data/posisi.csv` baris 2–11. Foto 09 dan 10 berasal dari uji awal K01 dan K03. Mahasiswa perlu memverifikasi bukti NRP, izin dan kelayakan lokasi sebelum pengumpulan.
+
+- Uji awal — Codex membantu memilih empat kandidat dari kamera, menentukan pusat mask, dan menjalankan Telea, LaMa serta Navier–Stokes pada salinan kerja. Skrip lokal `kandidat-phone-link/uji_awal.py` dan galeri `kandidat-phone-link/uji-awal/index.html` dibuat oleh Codex di luar repositori. Pratinjau ini dibuat sebelum hipotesis pribadi ditulis. Keempat kandidat tersebut belum memiliki bukti NRP terverifikasi dan dipisahkan dari eksperimen utama.
 - Kontribusi AI — seluruh isi awal berkas Python di akar repo, `src/` dan `tests/`,
   requirements.txt, konfigurasi Git, README dan kerangka dokumen Markdown.
   Struktur awal ada pada commit `00d0eaa`, implementasi awal pada `b9c1a84`.
   Rincian baris dapat diperiksa dengan `git log -p` dan `git blame`. Tambahkan perubahan berikutnya.
 - Perubahan pribadi dan alasannya — **lengkapi sendiri sesuai perubahan nyata**.
+
+## Perumusan prediksi dan uji sementara
+
+Atas permintaan mahasiswa, Codex mengusulkan dan menulis seluruh prediksi di
+`HIPOTESIS.md` pada 23 Desember 2026, sebelum menjalankan model pada foto 01–08.
+Foto 09–10 telah dilihat hasilnya dalam uji awal. Permintaan utama berikutnya
+adalah melanjutkan eksperimen menggunakan Colab bila perlu dan mengusulkan hipotesis.
+Codex juga menyiapkan mode uji sementara di `run_all.py` dan `src/dataset.py`
+untuk memisahkan hasil yang masih menunggu bukti foto dari berkas pengumpulan.
+Analisis kasus gagal dan perbandingan prediksi dengan hasil tetap menjadi pekerjaan mahasiswa.
 
 ## Pemeriksaan saran AI
 
