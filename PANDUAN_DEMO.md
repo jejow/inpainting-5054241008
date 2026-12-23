@@ -6,6 +6,16 @@
 
 ## Sebelum maju
 
+### Jalur cepat di browser
+
+1. Klik dua kali **`Buka_InpaintLab.bat`**. Biarkan terminal terbuka. Di [Inpaint Lab](http://127.0.0.1:5054/), klik **Panduan → Coba anyaman dengan mask 40%**. Tunjukkan foto ketika status masih **Hasil tersimpan**.
+2. Klik **Lihat masukan** untuk menunjukkan piksel hitam yang diterima metode. Pilih **Semua metode → Jalankan inpainting**. Sambil menunggu LaMa, klik tab Telea dan Navier–Stokes untuk melihat hasil yang sudah selesai. Setelah selesai, tunjukkan status **Hasil demo**.
+3. Klik tab LaMa dan ikon garis pembagi. Geser pembatas untuk membandingkan bentuk lubang anyaman dengan acuan. Kembali ke tampilan berdampingan, lalu pilih **Lihat sumber → Tampilkan mask** jika masukan hitam masih terlihat.
+4. Pilih Telea di menu metode untuk menguji radius 1 dan 7 secara cepat. Jalankan ulang setiap kali radius berubah. Di bagian **Perbandingan metode**, ubah wilayah penilaian dari area mask ke foto penuh.
+5. Buka **Eksperimen**. Pilih semua foto dengan mask 25% untuk slide 7, lalu kelompok foto baru untuk slide 10. Rekap survei tetap mencakup enam kasus. Untuk berkas asdos, kembali ke Studio lalu unggah gambar dan mask dengan dimensi yang sama.
+
+### Jalur terminal dan penjelasan kode
+
 1. Sambungkan laptop ke daya. Buka PowerShell di folder `inpainting-5054241008`, tempat `demo.py` berada. Jika memakai komputer baru, ikuti [instalasi di README](README.md#instalasi-pada-komputer-baru) sebelum sesi.
 2. Siapkan [presentasi](Presentasi/Draf_Inpainting_5054241008_Ardhian_Junior_Caesar.pdf), [galeri](results/sementara/index.html) dan editor kode. Untuk galeri, buka `index.html` dari folder lokal yang sudah diekstrak lengkap. GitHub hanya menampilkan kode HTML.
 3. Jalankan sekali demo di bawah. Pastikan LaMa berhasil dimuat di CPU dan file `grid.png` terbuka. Simpan [panel pembanding](results/sementara/gambar/02/mask_40/grid.png) sebagai cadangan. Jika memakai hasil tersimpan, sampaikan bahwa itu hasil eksperimen sebelumnya.

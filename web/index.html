@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inpaint Lab · Studio restorasi</title>
+<link rel="icon" href="/web/mark.svg">
+<link rel="preload" href="/web/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/web/studio.css">
+<script src="/web/studio.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <a class="logo" href="#studio"><img src="/web/mark.svg" width="34" height="34" alt="">Inpaint<span>Lab</span></a>
+    <nav aria-label="Navigasi utama">
+      <a href="#studio" id="navstudio" aria-current="page"><i data-icon="studio"></i>Studio</a>
+      <a href="#eksperimen" id="navexp"><i data-icon="chart"></i>Eksperimen</a>
+      <button id="guide"><i data-icon="book"></i>Panduan</button>
+    </nav>
+    <div class="system"><span id="local"><b></b>Server lokal</span><span class="cpu"><i data-icon="cpu"></i>CPU</span>
+      <button class="iconbutton" id="theme" title="Ubah tema" aria-label="Ubah tema"><i data-icon="moon"></i></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="loading" role="status">Menyiapkan foto dan hasil eksperimen…</div>
+  <div id="workspace" hidden>
+    <div class="pagehead">
+      <h1>Restorasi gambar</h1>
+      <div class="tools">
+        <button id="reset" class="ghost" title="Kembalikan pengaturan foto ini"><i data-icon="reset"></i>Atur ulang</button>
+        <div class="popover"><button id="download" class="outline" aria-expanded="false"><i data-icon="download"></i>Unduh hasil<i data-icon="down"></i></button>
+          <div id="downloads" hidden class="floating"></div></div>
+      </div>
+    </div>
+    <div class="studio">
+      <aside class="card" id="controls">
+        <fieldset id="settings">
+          <div class="field">
+            <div class="label">Gambar sumber</div>
+            <button id="source" aria-haspopup="dialog" class="pick">
+              <img alt="" id="thumb"><span><strong id="photoName"></strong><small id="fileInfo"></small></span>
+              <i data-icon="down"></i>
+            </button>
+            <button id="upload" class="upload"><i data-icon="upload"></i>Unggah gambar</button>
+            <input type="file" accept="image/*,.heic,.heif" id="photoFile" hidden>
+          </div>
+          <div class="field mask-field">
+            <div class="row"><span class="label">Luas mask</span><button class="link" id="uploadmask"><i data-icon="upload"></i>Unggah mask</button></div>
+            <input type="file" id="maskFile" accept="image/*,.heic,.heif" hidden>
+            <div id="sizes" class="sizes" role="group" aria-label="Luas mask">
+              <button data-pct="10">10%</button><button data-pct="25">25%</button><button data-pct="40">40%</button>
+            </div>
+            <div id="customMask" hidden>
+              <div class="row customfile"><span id="maskName"></span><button class="iconbutton" id="removeMask" aria-label="Hapus mask unggahan"><i data-icon="x"></i></button></div>
+              <label class="check"><input type="checkbox" id="invert">Balik hitam dan putih</label>
+            </div>
+            <p id="maskHint" class="hint"><i data-icon="move"></i>Geser mask pada gambar kiri.</p>
+          </div>
+          <div class="field radius-field">
+            <div class="row"><label for="radius" class="label">Radius Telea &amp; NS</label><output id="radiusValue" for="radius">3 px</output></div>
+            <input id="radius" type="range" min="1" max="7" step="2" value="3">
+            <div class="ticks"><button data-radius="1">1</button><button data-radius="3">3</button><button data-radius="5">5</button><button data-radius="7">7</button></div>
+          </div>
+          <div class="field">
+            <label class="label" for="method">Metode</label>
+            <div class="select"><select id="method">
+              <option value="all">Semua metode</option><option value="lama">LaMa</option><option value="telea">Telea</option><option value="ns">Navier–Stokes</option>
+            </select><i data-icon="down"></i></div>
+            <label class="check" id="referenceRow" hidden><input type="checkbox" id="reference" checked>Foto utuh sebagai acuan</label>
+          </div>
+          <button id="run" class="primary"><i data-icon="play"></i>Jalankan inpainting</button>
+        </fieldset>
+      </aside>
+      <section id="preview" class="card" aria-label="Perbandingan gambar">
+        <div class="bar">
+          <div class="tabs" id="tabs" role="group" aria-label="Lihat hasil metode">
+            <button data-key="lama">LaMa</button><button data-key="telea">Telea</button><button data-key="ns">Navier–Stokes</button>
+          </div>
+          <div class="displaytools">
+            <div class="seg" id="views">
+              <button data-view="pair" class="iconbutton" title="Berdampingan" aria-label="Berdampingan"><i data-icon="pair"></i></button>
+              <button data-view="slide" class="iconbutton" title="Geser antara acuan dan hasil" aria-label="Geser pembanding"><i data-icon="split"></i></button>
+            </div>
+            <button class="iconbutton" id="expand" aria-label="Perbesar tampilan" title="Perbesar tampilan"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div id="stage" class="stage">
+          <div id="pair">
+            <div id="sourceframe" class="frame">
+              <img id="original" draggable="false" alt="Foto sumber">
+              <canvas id="overlay" tabindex="0" aria-label="Geser posisi mask dengan tetikus atau tombol panah"></canvas>
+              <span id="beforelabel" class="tag">Masukan</span>
+            </div>
+            <div id="outframe" class="frame">
+              <img id="output" alt="Hasil pemulihan" draggable="false">
+              <div id="empty" hidden></div>
+              <span class="tag" id="afterlabel">Hasil LaMa</span>
+            </div>
+          </div>
+          <div id="slide" class="frame" hidden>
+            <img id="newslide" draggable="false" alt="Hasil">
+            <img id="oldslide" draggable="false" alt="Gambar pembanding">
+            <span class="tag" id="slideleft">Acuan</span><span class="tag righttag" id="slideright"></span>
+            <div id="boundary"><span><i data-icon="arrows"></i></span></div>
+            <input type="range" min="0" max="100" value="50" aria-label="Letak garis pembanding" id="scrub">
+          </div>
+          <div id="working" role="status" hidden><i class="spinner"></i><span id="workText"></span><span id="elapsed"></span></div>
+        </div>
+        <div class="foot">
+          <button id="visibility" class="ghost" title="Tampilan gambar sebelum restorasi"><i data-icon="eye"></i>Mask</button>
+          <div id="resultInfo"></div>
+        </div>
+      </section>
+    </div>
+    <div id="notice" hidden role="alert"></div>
+    <section class="card metrics">
+      <div class="row panelhead"><h2><i data-icon="chart"></i>Perbandingan metode</h2>
+        <div class="seg" id="regions"><button data-region="mask">Area mask</button><button data-region="full">Foto penuh</button></div>
+      </div>
+      <div id="scores" class="tablewrap"></div>
+      <p id="scoreNote" class="note"></p>
+    </section>
+  </div>
+  <div id="experiment" hidden>
+    <div class="pagehead"><h1>Hasil eksperimen</h1><button id="back" class="outline"><i data-icon="studio"></i>Buka studio</button></div>
+    <div id="filters" class="row card">
+      <div class="select"><select aria-label="Kelompok foto" id="subset">
+        <option value="semua">Semua foto · 10</option><option value="baru">Foto baru · 8</option><option value="uji_awal">Uji awal · 2</option>
+      </select><i data-icon="down"></i></div>
+      <div class="seg" id="expsizes"><button data-exp="10">10%</button><button data-exp="25">25%</button><button data-exp="40">40%</button></div>
+      <div class="seg" id="expregions"><button data-region="mask">Area mask</button><button data-region="full">Foto penuh</button></div>
+    </div>
+    <section class="card metrics">
+      <div class="panelhead"><h2>Rata-rata per metode</h2><p class="note" id="expCaption"></p></div>
+      <div id="summary" class="tablewrap"></div>
+    </section>
+    <div class="expgrid">
+      <section class="card"><h2>Pengaruh radius Telea</h2>
+        <div id="ablation"></div></section>
+      <section class="card"><h2>Pilihan responden</h2>
+        <p class="note" id="voteCaption"></p><div id="votes"></div>
+      </section>
+    </div>
+    <section class="card album"><h2>Galeri foto</h2><p class="note">Pilih foto untuk membukanya di studio pada luas mask yang dipilih.</p><div id="gallery" class="photoGrid"></div></section>
+  </div>
+</main>
+<dialog id="picker"><div class="row"><h2>Pilih gambar sumber</h2><button class="iconbutton" data-close aria-label="Tutup"><i data-icon="x"></i></button></div>
+  <div id="photos" class="photoGrid"></div><button id="fromDisk" class="upload"><i data-icon="upload"></i>Unggah gambar dari perangkat</button>
+</dialog>
+<dialog id="help">
+  <div class="row"><h2>Panduan studio</h2><button class="iconbutton" data-close aria-label="Tutup"><i data-icon="x"></i></button></div>
+  <ol>
+    <li><strong>Pilih foto.</strong> Klik thumbnail untuk membuka sepuluh foto eksperimen atau unggah foto sendiri. Foto diproses di laptop ini dengan sisi terpanjang 512 piksel.</li>
+    <li><strong>Tentukan area hilang.</strong> Pilih luas mask lalu geser persegi biru. Tombol di bawah gambar mengubah tampilan antara mask, masukan hitam, dan foto sumber. Mask terpisah harus seukuran foto. Warna putih menandai area hilang.</li>
+    <li><strong>Jalankan metode.</strong> Telea dan Navier–Stokes memakai radius tetangga. LaMa memakai model pralatih dan dapat memerlukan waktu lebih lama pada CPU. Bobot model harus tersedia untuk penggunaan luring.</li>
+    <li><strong>Bandingkan.</strong> Klik tab metode lalu pilih ikon garis pembagi untuk menggeser batas antara acuan dan hasil. Gunakan ikon layar penuh saat presentasi.</li>
+  </ol>
+  <h3>Memahami angka</h3>
+  <p>PSNR mengukur galat piksel dalam dB. SSIM menilai kesamaan struktur. Keduanya lebih baik jika lebih tinggi. LPIPS mengukur jarak fitur visual. Nilai lebih rendah berarti lebih dekat ke acuan.</p>
+  <p>Foto dengan mask unggahan atau tanpa acuan hanya menampilkan waktu proses. Skor eksperimen berasal dari pengukuran tersimpan. Demo baru mengukur satu pemulihan per metode di CPU, di luar pemuatan model dan perhitungan skor.</p>
+  <button id="example" class="primary">Coba anyaman dengan mask 40%<i data-icon="arrow"></i></button>
+</dialog>
+</body>
+</html>

@@ -10,6 +10,18 @@ Tenggat di myITS Classroom pada 23 Desember 2026 pukul 23.59 WIB.
 | D2 = 0 | 0 mod 3 = 0 | Navier–Stokes sebagai metode ketiga |
 | D3 = 0 | 0 mod 3 = 0 | Mask persegi seluas 10%, 25%, dan 40% dari gambar |
 
+## Inpaint Lab di browser
+
+Klik dua kali **`Buka_InpaintLab.bat`** di Windows atau jalankan `python web_demo.py --open` dari folder ini. Buka [studio lokal](http://127.0.0.1:5054/) dan biarkan terminal server tetap berjalan. Tekan Ctrl+C di terminal untuk berhenti. Bila port 5054 sudah dipakai aplikasi lain, jalankan `python web_demo.py --port 5055 --open`.
+
+1. Klik gambar sumber untuk memilih salah satu dari 10 foto. Tombol **Panduan** menyediakan contoh anyaman dengan mask 40%.
+2. Pilih luas mask, geser kotak biru, atur radius dan pilih metode. **Jalankan inpainting** selalu memproses ulang gambar menggunakan CPU. Ada pilihan untuk mengunduh PNG dan menggeser pembatas di atas gambar.
+3. Gunakan **Eksperimen** untuk meninjau rata-rata kelompok foto, uji radius dan rekap survei. Hasil tersimpan diambil dari `results/sementara/`. Proses di studio tidak menulis ulang data tersebut.
+
+Untuk input dari asdos, gunakan **Unggah gambar** dan **Unggah mask**. Keduanya harus sama ukuran setelah rotasi EXIF. Putih berarti area hilang. Tekan **Balik hitam dan putih** jika diperlukan. Setiap gambar maksimal 32 megapiksel, dengan ukuran gabungan berkas sampai 36 MB. Untuk gambar yang sudah rusak, gunakan mask terpisah atau matikan **Foto utuh sebagai acuan** agar skor terhadap gambar rusak tidak dihitung.
+
+Server Flask hanya mendengarkan di laptop ini. Foto unggahan diproses secara lokal dan tidak disimpan sebagai data eksperimen. Di komputer baru, ikuti [instalasi Python dan model](#instalasi-pada-komputer-baru) terlebih dahulu. Font Inter disertakan bersama [lisensinya](web/LICENSE-Inter.txt).
+
 ## Hasil sementara dan presentasi
 
 [Panduan demo untuk asdos](PANDUAN_DEMO.md) memuat alur 3 atau 8 menit, perintah PowerShell, contoh penjelasan hasil, dan cara mencoba foto baru.
