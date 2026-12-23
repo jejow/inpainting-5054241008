@@ -10,6 +10,29 @@ Tenggat di myITS Classroom pada 23 Desember 2026 pukul 23.59 WIB.
 | D2 = 0 | 0 mod 3 = 0 | Navier–Stokes sebagai metode ketiga |
 | D3 = 0 | 0 mod 3 = 0 | Mask persegi seluas 10%, 25%, dan 40% dari gambar |
 
+## Hasil sementara dan presentasi
+
+[PowerPoint](Presentasi/Draf_Inpainting_5054241008_Ardhian_Junior_Caesar.pptx) dan [PDF](Presentasi/Draf_Inpainting_5054241008_Ardhian_Junior_Caesar.pdf) memuat 14 slide. Hasil eksperimen mencakup 10 foto, 90 citra restorasi dan 120 baris uji ablasi. Foto 01–10 masih menunggu pasangan bukti NRP.
+
+Untuk melihat hasil setelah mengunduh repo, ekstrak seluruh folder lalu buka [galeri lokal](results/sementara/index.html) di browser. Foto acuan beresolusi kerja, mask, hasil, grafik dan rekap agregat sudah tersedia. Galeri dapat dibuka tanpa Python. Formulir luring di galeri memuat 30 kasus. Survei yang dilaporkan menggunakan enam kasus terpilih.
+
+Untuk mencoba satu kasus dengan Python, buka PowerShell di akar repo setelah menyiapkan dependensi dan bobot model. Contoh ini menggunakan gambar anyaman yang sudah dimask dari galeri.
+
+```powershell
+$kasus = "results/sementara/gambar/02/mask_40"
+python demo.py --image "$kasus/input.png" --mask "$kasus/mask.png" --method all --device cpu --out demo_output/anyaman
+```
+
+Buka `grid.png` di lokasi yang dicetak program. Untuk melihat kondisi awal, bandingkan dengan [foto acuan](results/sementara/gambar/02/acuan.png).
+
+| Slide | Isi dan sumber |
+|---|---|
+| 7–9 | [Metrik utama](results/sementara/ringkasan.csv), [rekap 12 respons](data/rekap_survei.csv) untuk enam soal, serta [uji empat radius Telea](results/sementara/ringkasan_ablation.csv). |
+| 10 | [Evaluasi lima hipotesis](EVALUASI_HIPOTESIS.md). Data foto 01–08 mendukung empat prediksi. Foto 09 dan 10 masuk uji awal. |
+| 11–12 | Pembahasan anyaman (02, Telea, 40%), teralis (06, Navier–Stokes, 25%), serta rel dan peron (09, LaMa, 40%). Lihat [gambar dan acuan](results/sementara/index.html). |
+| 13 | [Deklarasi penggunaan AI](AI_DECLARATION.md). Codex membantu menyusun dan menguji kode serta melacak dan memperbaiki bug. Baris perubahan pribadi berisi contoh. |
+| 14 | Kesimpulan sementara dan batasan survei enam foto. [Logbook](LOGBOOK.md) mencatat tahapan pekerjaan. |
+
 ## Mulai di laptop ini
 
 Buka PowerShell di folder `inpainting-5054241008`. Python 3.12, library dan dua bobot model sudah disiapkan untuk pengguna Windows yang menjalankan uji awal. Jalankan latihan teknis kapan saja tanpa foto pribadi.
@@ -59,7 +82,8 @@ Nilai x dan y berada di 0–1. Program menggeser persegi agar tetap muat dan mem
 
 ## 2. Prediksi dan eksperimen
 
-Commit `3e81c0a` mencatat usulan hipotesis Codex sebelum pengujian foto 01–08.
+Commit `3e81c0a` mencatat [lima hipotesis](HIPOTESIS.md) sebelum pengujian foto 01–08.
+Lihat [asal prediksi, cakupan data dan evaluasi kuantitatif](EVALUASI_HIPOTESIS.md).
 Hasil foto 09 dan 10 sudah dilihat pada uji awal. Pertahankan riwayat ini dan
 laporkan kedua kelompok secara terpisah. Prediksi untuk data tambahan harus
 dicatat sebelum menjalankan pengujian baru.
@@ -88,7 +112,7 @@ python run_all.py
 python verifikasi.py
 ```
 
-Gunakan tanggal commit prediksi di slide 4. Saat siap menghimpun berkas tugas, pastikan semua foto asli dan bukti di `data/raw/` ikut masuk repo yang aksesnya sudah diatur. Setelah pengumpulan suara, sertakan juga `data/suara.csv` agar rekap bisa dibuat ulang.
+Slide 4 mencantumkan tanggal commit prediksi. Git mengabaikan foto kamera, bukti dan berkas jawaban per orang untuk menjaga privasi. Simpan salinan asli dan periksa izin serta akses sebelum membagikannya. Pengujian ulang seluruh eksperimen dan `verifikasi.py` membutuhkan berkas sumber lokal. Pemeriksaan survei juga memerlukan kunci dan panel lokal. Rekap agregat di repo tidak dapat digunakan untuk merekonstruksi jawaban tiap orang.
 
 ### Rancangan dan keluaran
 
@@ -111,6 +135,55 @@ Gunakan tanggal commit prediksi di slide 4. Saat siap menghimpun berkas tugas, p
 
 ## 3. Lakukan survei dan analisis
 
+### Google Forms
+
+**Rekap 23 Desember 2026 pukul 11.09 WIB.** Sebanyak 12 respons lengkap untuk
+6 foto menghasilkan 72 pilihan. LaMa memperoleh 68 suara (94,4%), Telea 2
+(2,8%) dan Navier–Stokes 2 (2,8%). [Rekap per foto](data/rekap_survei.csv)
+memuat jumlah pilihan dari catatan slide 8 yang dicocokkan dengan kunci metode.
+Rekap agregat ini tidak memuat jawaban per orang atau identitas pengisi.
+[Total per metode](results/sementara/survei/rekap.csv) dan [rincian per kasus](results/sementara/survei/per_kasus.csv) berasal dari rekap agregat yang sama. Kolom `responden` menunjukkan jumlah respons lengkap. Identitas pengisi tidak dapat diverifikasi dari ringkasan ini.
+
+Formulir aktif menggunakan enam kasus dari eksperimen sementara. Setiap orang
+memilih satu hasil paling realistis per soal. Tiap kolom menampilkan foto utuh
+dan detail area yang sama. Mask 10%, 25% dan 40% masing-masing diwakili dua
+foto berbeda. Tiap metode menempati posisi A, B dan C masing-masing dua kali.
+Laporkan jumlah suara khusus enam kasus ini. Hasil kuantitatif mencakup
+seluruh 30 kasus.
+
+Urutan enam soal mengikuti panel 07, 08, 13, 17, 26 dan 29 pada daftar awal
+di `survei/google/urutan_privat.csv`. Pemetaan metode disimpan di
+`survei/kunci_privat.csv`. Jangan bagikan kedua berkas tersebut kepada
+responden atau mengubah urutan dan judul soal.
+
+Untuk menghitung ulang hasil dari jawaban per orang, unduh CSV di tab Tanggapan
+Google Forms, ekstrak dari ZIP ke `jawaban/`, lalu jalankan perintah berikut.
+
+```powershell
+python impor_form.py "jawaban/respons.csv" --sementara
+```
+
+Ganti nama CSV sesuai unduhan. Program mengenali 6 kolom pilihan pada formulir
+aktif atau 30 pada versi awal. Program mengabaikan kolom lain,
+memeriksa kelengkapannya, lalu membuat `data/suara_sementara.csv` serta
+`rekap.csv` dan `per_kasus.csv` di `results/sementara/survei/`.
+Jangan gabungkan jawaban dari dua versi survei yang gambar atau metodenya berbeda.
+Kolom kode undian bersifat sukarela dan tidak masuk ke rekap penelitian.
+Simpan CSV asli Google Forms secara privat. Bagikan hanya hasil yang sudah
+dipisahkan dari kode dan waktu pengisian.
+
+Untuk membangun ulang materi pada formulir baru, jalankan
+`python buat_form.py --sementara`, buka `results/sementara/survei/google/salin.html`
+dan ikuti petunjuk di sana. Kode terikat dihasilkan dari `survei_form.gs`.
+Untuk versi enam soal, tambahkan `ringkas_form.gs` ke proyek Apps Script
+yang sama, lalu jalankan `ringkasEnam` setelah `siapkanSurvei` selesai dan
+sebelum menerbitkan formulir baru. Fungsi ini memangkas formulir yang belum
+menerima tanggapan. Formulir saat ini sudah dipangkas.
+Untuk eksperimen final, gunakan kedua perintah tanpa `--sementara` dan folder
+`results/survei/`. Pastikan gambar sesuai dengan data yang dilaporkan.
+
+### Formulir luring
+
 Formulir mandiri tersedia sebagai `survei/pilih.html`. File ini memuat semua
 panel A/B/C dan tidak memerlukan internet. Buka di peramban, pilih satu jawaban
 per kasus, lalu simpan file `suara-*.csv`. Gunakan hanya satu file per orang
@@ -130,7 +203,9 @@ Tunjukkan hanya gambar dalam `results/survei/soal/` kepada minimal lima responde
 
 Salin `results/survei/form_kosong.csv` sebagai `data/suara.csv`. Isi satu kolom per responden, hanya A, B atau C, tanpa mengubah ID kasus. Tambahkan R6 dan seterusnya bila diperlukan. Gunakan pemisah koma. Setelah lengkap, jalankan `python run_all.py --rekap`. Eksekusi penuh `python run_all.py` juga menghitung ulang suara jika CSV tersedia. Jika mengganti data atau metode, gunakan formulir dan penilaian baru yang sesuai.
 
-Interpretasikan grafik dan pilih minimal tiga kasus gagal. Sertakan gambar, zoom, penyebab berbasis teori dan usulan perbaikan. **Tulis sendiri analisis kasus gagal serta perbandingan hipotesis dengan hasil tanpa AI.** Lengkapi deklarasi AI dan catatan perubahan pribadi.
+### Pemeriksaan pribadi
+
+Draf slide 10–12 memuat perbandingan angka dan contoh pembahasan tiga kasus. Periksa gambar, detail pembesaran, dugaan penyebab, dan usulan perbaikan terhadap foto acuan. **Tulis sendiri analisis kasus gagal serta perbandingan hipotesis dengan hasil tanpa AI.** Catat perubahan yang benar-benar kamu lakukan beserta alasannya dan cara memeriksa hasilnya.
 
 ## 4. Live demo dengan masukan dari dosen
 

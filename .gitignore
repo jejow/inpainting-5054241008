@@ -14,4 +14,9 @@ results/
 demo_output/
 models/
 jawaban/
+data/raw/foto/*
+data/raw/bukti/*
+!data/raw/foto/.gitkeep
+!data/raw/bukti/.gitkeep
+data/suara.csv
 data/suara_sementara.csv

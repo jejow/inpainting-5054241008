@@ -2,9 +2,9 @@
 
 23 Desember 2026 · Track I
 
-Codex mengusulkan dan merumuskan prediksi ini atas permintaan mahasiswa sebelum
-pengujian foto 01–08. Foto 09 dan 10 sudah pernah diuji dengan ketiga metode.
-Skor kedua foto itu dilaporkan secara terpisah dari pengujian prediksi.
+Commit `3e81c0a` mencatat lima prediksi sebelum pengujian foto 01–08.
+Foto 09 dan 10 sudah masuk uji awal dengan ketiga metode sehingga hasilnya
+terpisah dari pengujian prediksi. Lihat [sumber prediksi dan evaluasi](EVALUASI_HIPOTESIS.md#sumber-dan-cakupan).
 
 ## Prediksi dan cara mengeceknya
 
@@ -24,4 +24,4 @@ Radius dasar OpenCV adalah 3 piksel. Uji radius 1, 3, 5, dan 7 pada Telea dilapo
 - [OpenCV, Image Inpainting](https://docs.opencv.org/4.x/df/d3d/tutorial_py_inpainting.html)
 - [Suvorov dkk., Resolution-robust Large Mask Inpainting with Fourier Convolutions](https://arxiv.org/abs/2109.07161)
 
-Perbandingan prediksi dengan hasil dan analisis kasus gagal akan ditulis sendiri oleh mahasiswa setelah pengujian.
+Lihat [perbandingan kelima prediksi dengan hasil eksperimen](EVALUASI_HIPOTESIS.md) untuk nilai tiap metode dan pengecualian per foto.

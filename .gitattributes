@@ -1,6 +1,11 @@
 *.py text eol=lf
 *.md text eol=lf
 *.csv text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.gs text eol=lf
+*.pptx binary
+*.pdf binary
 *.jpg binary
 *.jpeg binary
 *.heic binary

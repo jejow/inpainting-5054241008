@@ -7,6 +7,17 @@ from .config import METHODS, SEED
 from .visuals import panel
 
 
+# Urutan enam foto terpilih pada Google Form ringkas.
+RINGKAS = ("05_10", "02_40", "07_25", "09_40", "06_25", "01_10")
+
+
+def kasus_ringkas(cases):
+    by_id = {case.rsplit("_", 1)[0]: case for case in cases}
+    if len(by_id) != len(cases) or not set(RINGKAS).issubset(by_id):
+        raise ValueError("ID kasus tidak sesuai dengan survei enam soal.")
+    return [by_id[key] for key in RINGKAS]
+
+
 def write_csv(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as file:
@@ -59,10 +70,12 @@ def tally(folder, votes):
                 group[mapping[case][choice]] += 1
             counts.update(group)
             details.append({"kasus": case, **{k: group[k] for k in METHODS}})
-    if seen != set(mapping):
+    if len(seen) == 6 and len(mapping) == 30 and seen == set(kasus_ringkas(mapping)):
+        print("Rekap hanya mencakup 6 kasus yang ditanyakan dari 30 kasus eksperimen.")
+    elif seen != set(mapping):
         raise ValueError("Jumlah kasus di suara.csv belum lengkap.")
     write_csv(folder / "per_kasus.csv", details)
     write_csv(folder / "rekap.csv", [
         {"metode": k, "responden": len(voters), "suara": counts[k],
          "persen": 100 * counts[k] / counts.total()} for k in METHODS])
-    print(f"Rekap selesai untuk {len(voters)} responden dan {len(mapping)} kasus.")
+    print(f"Rekap selesai untuk {len(voters)} responden dan {len(seen)} kasus.")
