@@ -12,6 +12,8 @@ Tenggat di myITS Classroom pada 23 Desember 2026 pukul 23.59 WIB.
 
 ## Inpaint Lab di browser
 
+[Naskah demo untuk asdos](NASKAH_DEMO.md) memandu penjelasan dari klik pertama di web sampai cara membaca hasil, dengan tautan langsung ke kode yang dijalankan.
+
 Klik dua kali **`Buka_InpaintLab.bat`** di Windows atau jalankan `python web_demo.py --open` dari folder ini. Buka [studio lokal](http://127.0.0.1:5054/) dan biarkan terminal server tetap berjalan. Tekan Ctrl+C di terminal untuk berhenti. Bila port 5054 sudah dipakai aplikasi lain, jalankan `python web_demo.py --port 5055 --open`.
 
 1. Klik gambar sumber untuk memilih salah satu dari 10 foto. Tombol **Panduan** menyediakan contoh anyaman dengan mask 40%.

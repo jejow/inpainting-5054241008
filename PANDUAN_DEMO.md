@@ -1,5 +1,7 @@
 # Demo inpainting untuk asdos
 
+Untuk latihan bicara, buka [naskah demo dan penjelasan kode](NASKAH_DEMO.md). Di sana setiap langkah terhubung ke baris kode GitHub yang bisa ditunjukkan saat menjawab pertanyaan.
+
 **Mulai dari foto 02, anyaman dengan mask 40%.** Tunjukkan lubangnya, jalankan ketiga metode, lalu cocokkan pola yang muncul di tengah dengan foto acuan. Setelah itu, gunakan satu contoh ketika hasil yang tampak meyakinkan ternyata salah.
 
 ![Anyaman dengan mask 40%, tiga hasil pemulihan dan foto acuan](results/sementara/gambar/02/mask_40/grid.png)
