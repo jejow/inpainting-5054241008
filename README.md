@@ -12,6 +12,8 @@ Tenggat di myITS Classroom pada 23 Desember 2026 pukul 23.59 WIB.
 
 ## Hasil sementara dan presentasi
 
+[Panduan demo untuk asdos](PANDUAN_DEMO.md) memuat alur 3 atau 8 menit, perintah PowerShell, contoh penjelasan hasil, dan cara mencoba foto baru.
+
 [PowerPoint](Presentasi/Draf_Inpainting_5054241008_Ardhian_Junior_Caesar.pptx) dan [PDF](Presentasi/Draf_Inpainting_5054241008_Ardhian_Junior_Caesar.pdf) memuat 14 slide. Hasil eksperimen mencakup 10 foto, 90 citra restorasi dan 120 baris uji ablasi. Foto 01–10 masih menunggu pasangan bukti NRP.
 
 Untuk melihat hasil setelah mengunduh repo, ekstrak seluruh folder lalu buka [galeri lokal](results/sementara/index.html) di browser. Foto acuan beresolusi kerja, mask, hasil, grafik dan rekap agregat sudah tersedia. Galeri dapat dibuka tanpa Python. Formulir luring di galeri memuat 30 kasus. Survei yang dilaporkan menggunakan enam kasus terpilih.
